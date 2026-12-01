@@ -29,7 +29,7 @@ def home():
 
 @app.route("/api/health")
 def health():
-    return "Backend API is healthy!"
+    return "Backend API is healthy , You may proceed"
 
 
 @app.route("/api/products")
@@ -48,4 +48,4 @@ def get_products():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+  app.run(host="0.0.0.0", port=5000, debug=True)

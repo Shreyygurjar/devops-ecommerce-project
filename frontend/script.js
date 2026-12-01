@@ -26,7 +26,7 @@ viewCart.addEventListener("click", function() {
 
 // Test backend connection
 backendTest.addEventListener("click", function() {
-    fetch("http://127.0.0.1:5000/api/health")
+    fetch("http://localhost:5000/api/health")
         .then(function(response) {
             return response.text();
         })
@@ -40,7 +40,7 @@ backendTest.addEventListener("click", function() {
 
 
 // Load products from backend
-fetch("http://127.0.0.1:5000/api/products")
+fetch("http://localhost:5000/api/products")
     .then(function(response) {
         return response.json();
     })

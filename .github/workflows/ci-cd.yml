@@ -1,0 +1,45 @@
+name: E-Commerce CI/CD Pipeline
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: self-hosted
+
+    steps:
+      - name: Start Deployment Timer
+        id: timer
+        shell: powershell
+        run: echo "start=$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())" >> $env:GITHUB_OUTPUT
+
+      - name: Checkout Code
+        uses: actions/checkout@v6
+
+      - name: Build and Deploy Docker Containers
+        shell: powershell
+        run: docker compose up -d --build --remove-orphans
+
+      - name: Verify Backend and Frontend Services
+        shell: powershell
+        run: |
+          Start-Sleep -Seconds 5
+          docker ps
+          $be = (Invoke-WebRequest -Uri "http://localhost:5000/" -UseBasicParsing -ErrorAction SilentlyContinue).StatusCode
+          $fe = (Invoke-WebRequest -Uri "http://localhost:8080/" -UseBasicParsing -ErrorAction SilentlyContinue).StatusCode
+          Write-Host "Backend HTTP Status: $be | Frontend HTTP Status: $fe"
+
+      - name: Record Deployment Metrics for Research Paper
+        if: always()
+        shell: powershell
+        run: |
+          $end = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+          $duration = $end - ${{ steps.timer.outputs.start }}
+          New-Item -ItemType Directory -Force -Path experiment_data | Out-Null
+          $csv = "experiment_data/deployment_metrics.csv"
+          if (-not (Test-Path $csv)) {
+            "run_number,commit_sha,status,deployment_seconds,timestamp" | Out-File $csv -Encoding utf8
+          }
+          "${{ github.run_number }},${{ github.sha }},${{ job.status }},$duration,$(Get-Date -Format o)" | Out-File $csv -Append -Encoding utf8
