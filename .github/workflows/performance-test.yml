@@ -1,0 +1,29 @@
+name: E-Commerce Performance Benchmark
+
+on:
+  workflow_dispatch:
+
+jobs:
+  performance-evaluation:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Ensure E-Commerce Containers Are Running
+        shell: powershell
+        run: |
+          docker compose up -d
+          Start-Sleep -Seconds 5
+
+      - name: Run Python Performance & Resource Benchmark
+        shell: powershell
+        run: python performance_test.py
+
+      - name: Upload Performance CSV Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-metrics-${{ github.run_number }}
+          path: experiment_data/performance_metrics.csv

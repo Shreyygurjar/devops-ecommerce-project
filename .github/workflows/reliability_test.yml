@@ -1,0 +1,35 @@
+name: E-Commerce Reliability Test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  reliability-evaluation:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Ensure Containers Are Running
+        shell: powershell
+        run: |
+          docker compose up -d
+          Start-Sleep -Seconds 5
+
+      - name: Run Python Reliability Test
+        shell: powershell
+        run: python reliability_test.py
+
+      - name: Restore Backend Container
+        if: always()
+        shell: powershell
+        run: docker compose up -d
+
+      - name: Upload CSV Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reliability-metrics-${{ github.run_number }}
+          path: experiment_data/
+          
